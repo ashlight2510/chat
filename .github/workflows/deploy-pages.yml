@@ -31,6 +31,17 @@ jobs:
           mkdir -p deploy
           cp -r frontend/* deploy/
           touch deploy/.nojekyll
+      - name: Redirect to funnyfunny.cloud
+        # funnyfunny-redirect: 이 단계를 지우면 예전 앱이 다시 배포된다
+        run: |
+          OUT='deploy'
+          cat > /tmp/redirect.html <<'HTML'
+          <!doctype html><html lang="ko"><head><meta charset="utf-8"><title>새 주소로 옮겼어요 | FunnyFunny Cloud</title><meta http-equiv="refresh" content="0; url=https://funnyfunny.cloud/tools/chat/"><link rel="canonical" href="https://funnyfunny.cloud/tools/chat/"><script>location.replace("https://funnyfunny.cloud/tools/chat/")</script></head><body><p>새 주소로 옮겼어요. <a href="https://funnyfunny.cloud/tools/chat/">새 앱 열기</a></p></body></html>
+          HTML
+          find "$OUT" -name '*.html' -not -path '*/.git/*' -not -path '*/node_modules/*' -exec sudo cp /tmp/redirect.html {} \;
+          sudo cp /tmp/redirect.html "$OUT/index.html"
+          sudo cp /tmp/redirect.html "$OUT/404.html"
+
       - uses: actions/upload-pages-artifact@v3
         with:
           path: deploy
